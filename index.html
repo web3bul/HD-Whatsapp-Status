@@ -233,7 +233,7 @@ footer b { color: var(--white); font-family: var(--display); }
       <div class="section-head">
         <p class="eyebrow">The tool</p>
         <h2>Pick a file. We'll handle the rest.</h2>
-        <p>Choose a video or photo, set the quality, then share it straight to your Status.</p>
+        <p>Choose a video or photo, let it convert, then share it straight to your Status.</p>
       </div>
 
       <div class="tool">
@@ -259,12 +259,12 @@ footer b { color: var(--white); font-family: var(--display); }
           </div>
 
           <div class="setting" id="tour-quality">
-            <span class="label" id="q-label">Quality</span>
-            <div class="seg" role="group" aria-labelledby="q-label" data-key="q">
-              <button type="button" id="q-720" data-val="720" aria-pressed="true">720p · Safest</button>
-              <button type="button" id="q-1080" data-val="1080" aria-pressed="false">1080p · Sharper</button>
+            <span class="label" id="f-label">Wide photos and videos</span>
+            <div class="seg" role="group" aria-labelledby="f-label" data-key="fit">
+              <button type="button" id="f-contain" data-val="contain" aria-pressed="true">Show whole picture</button>
+              <button type="button" id="f-cover" data-val="cover" aria-pressed="false">Fill the screen</button>
             </div>
-            <p class="hint">720p is what Status keeps most reliably. Try 1080p if you see an HD button in the Status editor.</p>
+            <p class="hint">Status is a tall 9:16 screen. "Show whole picture" adds bars to wide shots; "Fill the screen" crops the sides.</p>
           </div>
 
           <div class="setting" id="tour-split">
@@ -274,7 +274,7 @@ footer b { color: var(--white); font-family: var(--display); }
               <button type="button" id="s-60" data-val="60" aria-pressed="false">60 s</button>
               <button type="button" id="s-90" data-val="90" aria-pressed="false">90 s</button>
             </div>
-            <p class="hint">Status takes up to 90 s per clip. Shorter parts keep more quality per second.</p>
+            <p class="hint">30 s parts post on every version of WhatsApp. Pick longer parts if your Status accepts them.</p>
           </div>
         </div>
 
@@ -289,7 +289,7 @@ footer b { color: var(--white); font-family: var(--display); }
           </section>
           <div class="empty" id="empty">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-            <p>Your prepped files show up here, each with a <b>Share to WhatsApp</b> button.</p>
+            <p>Your prepped files show up here, each with a <b>Share to WhatsApp</b> button. Photos come out as short HD video clips, which Status keeps much sharper.</p>
           </div>
           <div class="results" id="results"></div>
         </div>
@@ -305,8 +305,8 @@ footer b { color: var(--white); font-family: var(--display); }
       </div>
       <ol class="steps">
         <li><h3>Pick your file</h3><p>Choose a video or photo from your gallery. Long videos are split into equal parts automatically.</p></li>
-        <li><h3>Let it convert</h3><p>Your phone re-encodes it to the size, format and bitrate Status keeps best. This takes a few seconds per clip.</p></li>
-        <li><h3>Share to Status</h3><p>Tap Share to WhatsApp and pick <b>My status</b>. If you see an HD button in the editor, tap it before posting.</p></li>
+        <li><h3>Let it convert</h3><p>Your phone re-encodes it to 720p at a bitrate just under WhatsApp's Status limit, so WhatsApp has no reason to touch it again.</p></li>
+        <li><h3>Share to Status</h3><p>Tap Share to WhatsApp and pick <b>My status</b>. Post it as it is: trimming, adding text or stickers in WhatsApp makes it re-compress.</p></li>
       </ol>
     </div>
   </section>
@@ -319,9 +319,9 @@ footer b { color: var(--white); font-family: var(--display); }
         <p>No tool can switch off WhatsApp's compression. What you control is the file it starts from.</p>
       </div>
       <div class="why">
-        <div><b>The right size</b><p>Phone cameras record far more than Status keeps. Resizing first means WhatsApp doesn't do a rough resize of its own.</p></div>
-        <div><b>The right bitrate</b><p>Each clip is encoded to fit under about 15 MB, so Status has less reason to squeeze it hard.</p></div>
-        <div><b>The right length</b><p>Long videos are split into equal parts, each within the Status limit, ready to post in order.</p></div>
+        <div><b>Under the limit</b><p>WhatsApp leaves a Status video alone only when its bitrate is under about 1.4 Mbps. Above that, it crushes it down to 360p. Every clip we make lands around 1.2 Mbps, checked after encoding.</p></div>
+        <div><b>The right size</b><p>Status plays video at 720p at most. We encode at exactly that, at 30 frames per second, so no bits are wasted on detail WhatsApp would throw away.</p></div>
+        <div><b>Photos as video</b><p>Status squeezes photos hard. A still photo turned into a 5-second HD clip slips under the video limit and stays crisp.</p></div>
         <div><b>Private by design</b><p>Conversion happens in your browser. Your photos and videos never leave your phone.</p></div>
       </div>
     </div>
@@ -336,10 +336,12 @@ footer b { color: var(--white); font-family: var(--display); }
       <div class="faq">
         <details><summary>Is it really free?</summary><p>Yes. No account, no subscription, no watermark.</p></details>
         <details><summary>Do my videos get uploaded anywhere?</summary><p>No. Everything is converted on your own phone inside the browser. Nothing is sent to a server.</p></details>
-        <details><summary>Will my Status look exactly like the original?</summary><p>Not exactly. WhatsApp still compresses everything posted to Status. Prepping the file first gets you the best quality WhatsApp allows, consistently.</p></details>
+        <details><summary>Will my Status look exactly like the original?</summary><p>It will look like a clean 720p version of it. That's the highest Status plays. The difference is that WhatsApp won't crush it down to 360p on top of that.</p></details>
+        <details><summary>It still came out blurry.</summary><p>Check three things. Post the file as it is: trimming it, adding text, stickers or music in WhatsApp makes it re-compress. If you see an HD button at the top of the Status editor, tap it. If it's still soft, send the file to your own chat ("Message yourself") with HD on, then forward it from there to My status.</p></details>
+        <details><summary>Why did my photo become a video?</summary><p>WhatsApp compresses photo statuses much harder than video ones. A 5-second clip of your photo stays sharp. It plays as a still picture on Status.</p></details>
         <details><summary>The buttons don't open my gallery.</summary><p>Open this page in Chrome (Android) or Safari (iPhone). Some in-app browsers, like the ones inside Instagram or other apps, block file pickers.</p></details>
         <details><summary>I don't see "Share to WhatsApp".</summary><p>Your browser doesn't support sharing files. Tap Download instead, then open WhatsApp, go to Updates, tap the camera on My status and pick the file.</p></details>
-        <details><summary>Video conversion says my browser can't do it.</summary><p>Video needs a recent browser: Chrome on Android, or Safari on iOS 17 or later. Photos work everywhere.</p></details>
+        <details><summary>It says my browser can't convert video.</summary><p>Conversion needs a recent browser: Chrome on Android, or Safari on iOS 17 or later.</p></details>
       </div>
     </div>
   </section>
@@ -371,7 +373,11 @@ footer b { color: var(--white); font-family: var(--display); }
 
 <script type="module">
 const $ = (s) => document.querySelector(s);
-const opts = { q: "720", split: 30 };
+const opts = { fit: "contain", split: 30 };
+// WhatsApp leaves a Status video untouched only below ~1.4 Mbps average (measured).
+const LIMIT = 1.30e6;      // our ceiling for the whole file, video + audio
+const AUDIO = 96e3;        // AAC
+const W = 720, H = 1280;   // Status plays at 720p at most
 const results = [];
 let current = null;
 let cancelled = false;
@@ -419,90 +425,114 @@ $("#cancel").addEventListener("click", async () => {
   hideProgress();
 });
 
-/* ---------- Photos ---------- */
+/* ---------- Photos -> short HD clip ---------- */
 async function doImage(file) {
+  const Mediabunny = await loadEngine();
+  if (!("VideoEncoder" in window)) throw new Error("This browser can't make video. Use Chrome on Android, or Safari on iOS 17 or later.");
   let bmp;
   try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); }
   catch (e) { throw new Error("This photo format couldn't be opened. If it's HEIC, share it as JPG from your gallery first."); }
-  const maxEdge = opts.q === "1080" ? 2048 : 1600;
-  const scale = Math.min(1, maxEdge / Math.max(bmp.width, bmp.height));
-  const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
-  let src = bmp, sw = bmp.width, sh = bmp.height;
-  while (sw / 2 > w) {
+
+  // Draw the still frame once: whole picture on a soft blurred backdrop, or cropped to fill
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
+  const cover = Math.max(W / bmp.width, H / bmp.height), contain = Math.min(W / bmp.width, H / bmp.height);
+  const drawAt = (k) => { const w = bmp.width * k, h = bmp.height * k; ctx.drawImage(stepDown(bmp, w, h), (W - w) / 2, (H - h) / 2, w, h); };
+  if (opts.fit === "cover") drawAt(cover);
+  else { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.filter = "blur(28px) brightness(.55)"; drawAt(cover); ctx.filter = "none"; drawAt(contain); }
+  showProgress(30, "Making a 5 s HD clip…");
+
+  const { Output, Mp4OutputFormat, BufferTarget, CanvasSource, Quality } = Mediabunny;
+  const fps = 30, secs = 5;
+  let vb = 1.0e6;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target: new BufferTarget() });
+    const src = new CanvasSource(c, { codec: "avc", quality: new Quality({ bitrate: vb, bitrateMode: "constant" }), keyFrameInterval: 2 });
+    output.addVideoTrack(src, { frameRate: fps });
+    await output.start();
+    for (let i = 0; i < fps * secs; i++) {
+      if (cancelled) { await output.cancel(); return; }
+      await src.add(i / fps, 1 / fps);
+      if (i % 15 === 0) showProgress(30 + (i / (fps * secs)) * 65, "Making a 5 s HD clip…");
+    }
+    await output.finalize();
+    const blob = new Blob([output.target.buffer], { type: "video/mp4" });
+    const rate = (blob.size * 8) / secs;
+    if (rate <= LIMIT || attempt === 2) {
+      showProgress(100, "Done");
+      addResult({ blob, kind: "video", name: baseName(file.name) + "-status.mp4", title: "Photo · 5 s HD clip",
+        nums: "720p · " + fmtMB(blob.size) + " · " + fmtMbps(rate), rate });
+      return;
+    }
+    vb = vb * (LIMIT * 0.92) / rate;
+  }
+}
+
+// Halve repeatedly for a clean downscale
+function stepDown(img, tw, th) {
+  let src = img, sw = img.width, sh = img.height;
+  while (sw / 2 > tw && sh / 2 > th) {
     const c = document.createElement("canvas"); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2);
     const cx = c.getContext("2d"); cx.imageSmoothingQuality = "high"; cx.drawImage(src, 0, 0, c.width, c.height);
     src = c; sw = c.width; sh = c.height;
   }
-  const out = document.createElement("canvas"); out.width = w; out.height = h;
-  const ctx = out.getContext("2d"); ctx.imageSmoothingQuality = "high"; ctx.drawImage(src, 0, 0, w, h);
-  showProgress(60, "Sharpening…");
-  await tick();
-  sharpen(ctx, w, h, 0.18);
-  const blob = await new Promise((r) => out.toBlob(r, "image/jpeg", 0.92));
-  if (!blob) throw new Error("Couldn't create the image. Try another photo.");
-  showProgress(100, "Done");
-  addResult({ blob, kind: "image", name: baseName(file.name) + "-status.jpg", title: "Photo", nums: w + " × " + h + " · " + fmtMB(blob.size) });
-}
-
-function sharpen(ctx, w, h, a) {
-  const img = ctx.getImageData(0, 0, w, h), d = img.data, o = new Uint8ClampedArray(d);
-  const c = 1 + 4 * a, row = w * 4;
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    const i = y * row + x * 4;
-    for (let k = 0; k < 3; k++) o[i + k] = c * d[i + k] - a * (d[i + k - 4] + d[i + k + 4] + d[i + k - row] + d[i + k + row]);
-  }
-  img.data.set(o); ctx.putImageData(img, 0, 0);
+  return src;
 }
 
 /* ---------- Videos ---------- */
 async function doVideo(file) {
   const Mediabunny = await loadEngine();
   if (!("VideoEncoder" in window)) throw new Error("This browser can't convert video. Use Chrome on Android, or Safari on iOS 17 or later.");
-  const { Input, BlobSource, ALL_FORMATS, Output, Mp4OutputFormat, BufferTarget, Conversion } = Mediabunny;
+  const { Input, BlobSource, ALL_FORMATS, Output, Mp4OutputFormat, BufferTarget, Conversion, Quality } = Mediabunny;
 
   const probe = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const vt = await probe.getPrimaryVideoTrack();
   if (!vt) throw new Error("No video found in that file.");
   const dur = await probe.computeDuration();
   if (!(dur > 0)) throw new Error("Couldn't read how long this video is.");
+  let fps = 30;
+  try { const st = await vt.computePacketStats(120); if (st && st.averagePacketRate > 0) fps = Math.min(30, Math.round(st.averagePacketRate)); } catch (e) {}
 
-  const portrait = vt.displayHeight >= vt.displayWidth;
-  const longEdge = Math.min(opts.q === "1080" ? 1920 : 1280, Math.max(vt.displayWidth, vt.displayHeight));
-  const size = portrait ? { height: even(longEdge) } : { width: even(longEdge) };
   const parts = Math.max(1, Math.ceil(dur / opts.split - 0.05));
   const partLen = dur / parts;
-  const cap = opts.q === "1080" ? 6e6 : 3.5e6;
-  const budget = (15 * 1024 * 1024 * 8) / partLen - 160e3;
-  const vb = Math.round(Math.max(1e6, Math.min(cap, budget)));
 
   for (let i = 0; i < parts; i++) {
     if (cancelled) return;
     const label = parts > 1 ? "Part " + (i + 1) + " of " + parts : "Video";
-    showProgress((i / parts) * 100, label + ": converting…");
-    const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target: new BufferTarget() });
-    const conv = await Conversion.init({
-      input: new Input({ source: new BlobSource(file), formats: ALL_FORMATS }),
-      output,
-      tracks: "primary",
-      video: Object.assign({ codec: "avc", bitrate: vb, forceTranscode: true, fit: "contain" }, size),
-      audio: { codec: "aac" },
-      trim: { start: i * partLen, end: Math.min(dur, (i + 1) * partLen) },
-      showWarnings: false,
-    });
-    if (!conv.isValid) throw new Error("This phone can't encode H.264 video here. Try Chrome on Android or Safari on iPhone.");
-    const noSound = conv.discardedTracks.some((t) => t.track && t.track.type === "audio");
-    current = conv;
-    conv.onProgress = (p) => showProgress(((i + p) / parts) * 100, label + ": " + Math.round(p * 100) + "%");
-    await conv.execute();
-    current = null;
-    if (cancelled) return;
-    const blob = new Blob([output.target.buffer], { type: "video/mp4" });
-    const secs = Math.min(dur, (i + 1) * partLen) - i * partLen;
+    const start = i * partLen, end = Math.min(dur, (i + 1) * partLen), secs = end - start;
+    let vb = 1.1e6, result = null, noSound = false;
+
+    for (let attempt = 0; attempt < 3 && !result; attempt++) {
+      showProgress(((i) / parts) * 100, label + (attempt ? ": tightening to fit the limit…" : ": converting…"));
+      const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target: new BufferTarget() });
+      const conv = await Conversion.init({
+        input: new Input({ source: new BlobSource(file), formats: ALL_FORMATS }),
+        output,
+        tracks: "primary",
+        video: { codec: "avc", width: W, height: H, fit: opts.fit, frameRate: fps, keyFrameInterval: 2, forceTranscode: true,
+                 quality: new Quality({ bitrate: Math.round(vb), bitrateMode: "constant" }) },
+        audio: { codec: "aac", bitrate: AUDIO, numberOfChannels: 2, sampleRate: 44100, forceTranscode: true },
+        trim: { start, end },
+        showWarnings: false,
+      });
+      if (!conv.isValid) throw new Error("This phone can't encode H.264 video here. Try Chrome on Android or Safari on iPhone.");
+      noSound = conv.discardedTracks.some((t) => t.track && t.track.type === "audio");
+      current = conv;
+      conv.onProgress = (p) => showProgress(((i + p) / parts) * 100, label + ": " + Math.round(p * 100) + "%");
+      await conv.execute();
+      current = null;
+      if (cancelled) return;
+      const blob = new Blob([output.target.buffer], { type: "video/mp4" });
+      const rate = (blob.size * 8) / secs;
+      if (rate <= LIMIT || attempt === 2) result = { blob, rate };
+      else vb = Math.max(400e3, vb * (LIMIT * 0.92) / rate);
+    }
+
     addResult({
-      blob, kind: "video",
+      blob: result.blob, kind: "video", rate: result.rate,
       name: baseName(file.name) + (parts > 1 ? "-part" + (i + 1) : "") + "-status.mp4",
       title: label,
-      nums: Math.round(secs) + " s · " + Math.round(longEdge * 9 / 16) + "p · " + fmtMB(blob.size),
+      nums: Math.round(secs) + " s · 720p · " + fmtMB(result.blob.size) + " · " + fmtMbps(result.rate),
       note: noSound ? "Sound couldn't be kept on this phone. Add music in WhatsApp, or try Chrome." : "",
     });
   }
@@ -528,6 +558,12 @@ function renderResults() {
     const b = document.createElement("b"); b.textContent = r.title;
     const n = document.createElement("span"); n.className = "nums"; n.textContent = r.nums;
     meta.append(b, n);
+    if (r.rate) {
+      const ok = r.rate <= LIMIT;
+      const t = document.createElement("span"); t.className = ok ? "ok" : "note";
+      t.textContent = ok ? "✓ Under WhatsApp's Status limit" : "Slightly over the limit on this phone. WhatsApp may still compress it.";
+      meta.appendChild(t);
+    }
     if (r.note) { const t = document.createElement("span"); t.className = "note"; t.textContent = r.note; meta.appendChild(t); }
     const act = document.createElement("div"); act.className = "actions";
     const file = new File([r.blob], r.name, { type: r.blob.type });
@@ -574,15 +610,16 @@ function showError(text) {
 function hideProgress() { $("#progress").hidden = true; $("#empty").hidden = results.length > 0; }
 function even(n) { return Math.max(2, Math.round(n / 2) * 2); }
 function fmtMB(b) { return (b / 1048576).toFixed(1) + " MB"; }
+function fmtMbps(r) { return (r / 1e6).toFixed(2) + " Mbps"; }
 function baseName(n) { return (n.replace(/\.[^.]+$/, "") || "status").replace(/[^\w-]+/g, "-").slice(0, 60); }
 function tick() { return new Promise((r) => setTimeout(r, 0)); }
 
 /* ---------- First-visit tutorial ---------- */
 const STEPS = [
   { el: "#tour-pick", title: "Start with your file", text: "Tap Choose a video or Choose a photo to open your gallery. If the gallery doesn't show, use Browse all files." },
-  { el: "#tour-quality", title: "Pick the quality", text: "Keep 720p for the most reliable result. Switch to 1080p if your WhatsApp shows an HD button on Status." },
-  { el: "#tour-split", title: "Long video? It splits itself", text: "Status allows up to 90 s per clip. We cut long videos into equal parts so each one keeps its quality." },
-  { el: "#tour-results", title: "Share straight to Status", text: "When it's done, tap Share to WhatsApp and choose My status at the top of the list. That's it." },
+  { el: "#tour-quality", title: "Wide shot? Choose the fit", text: "Status is a tall screen. Show the whole picture with bars, or fill the screen and crop the sides." },
+  { el: "#tour-split", title: "Long video? It splits itself", text: "We cut long videos into equal parts that post in order, so nothing gets trimmed off." },
+  { el: "#tour-results", title: "Share straight to Status", text: "Tap Share to WhatsApp and choose My status. Post it as it is: don't trim it or add text in WhatsApp, or it gets compressed again." },
 ];
 const KEY = "shp-tour-done";
 let stepIdx = 0;
