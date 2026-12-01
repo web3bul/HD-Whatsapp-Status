@@ -320,8 +320,8 @@ footer b { color: var(--white); font-family: var(--display); }
       </div>
       <div class="why">
         <div><b>Under the limit</b><p>WhatsApp leaves a Status video alone only when its bitrate is under about 1.4 Mbps. Above that, it crushes it down to 360p. Every clip we make lands around 1.2 Mbps, checked after encoding.</p></div>
-        <div><b>A better encoder</b><p>Phone video chips are built for video calls and smear detail at small file sizes. We use x264, the encoder the pros use, so the same file size holds far more detail, at 720p and 30 frames per second.</p></div>
-        <div><b>Photos as video</b><p>Status squeezes photos hard. A still photo turned into a 5-second HD clip slips under the video limit and stays crisp.</p></div>
+        <div><b>A better encoder</b><p>Phone video chips are built for video calls and smear detail at small file sizes. We use x264, the encoder the pros use, so the same file size holds far more detail, at 720p and 24 frames per second, which gives every frame more detail.</p></div>
+        <div><b>Photos as video</b><p>Status squeezes photos hard. A still photo turned into a 5-second full-HD clip (1080×1920) slips under the video limit and stays crisp.</p></div>
         <div><b>Private by design</b><p>Conversion happens in your browser. Your photos and videos never leave your phone.</p></div>
       </div>
     </div>
@@ -336,12 +336,12 @@ footer b { color: var(--white); font-family: var(--display); }
       <div class="faq">
         <details><summary>Is it really free?</summary><p>Yes. No account, no subscription, no watermark.</p></details>
         <details><summary>Do my videos get uploaded anywhere?</summary><p>No. Everything is converted on your own phone inside the browser. Nothing is sent to a server.</p></details>
-        <details><summary>Will my Status look exactly like the original?</summary><p>It will look like a clean 720p version of it. That's the highest Status plays. The difference is that WhatsApp won't crush it down to 360p on top of that.</p></details>
+        <details><summary>Will my Status look exactly like the original?</summary><p>Photos come very close. Videos will be a little softer than the original: WhatsApp only leaves alone videos under about 1.3 Mbps, often 20 times less data than your camera records. No app can get around that. What we do is spend that small budget as well as possible, so WhatsApp doesn't crush it to 360p on top.</p></details>
         <details><summary>It still came out blurry.</summary><p>Check three things. Post the file as it is: trimming it, adding text, stickers or music in WhatsApp makes it re-compress. If you see an HD button at the top of the Status editor, tap it. If it's still soft, send the file to your own chat ("Message yourself") with HD on, then forward it from there to My status.</p></details>
         <details><summary>Why did my photo become a video?</summary><p>WhatsApp compresses photo statuses much harder than video ones. A 5-second clip of your photo stays sharp. It plays as a still picture on Status.</p></details>
         <details><summary>The buttons don't open my gallery.</summary><p>Open this page in Chrome (Android) or Safari (iPhone). Some in-app browsers, like the ones inside Instagram or other apps, block file pickers.</p></details>
         <details><summary>I don't see "Share to WhatsApp".</summary><p>Your browser doesn't support sharing files. Tap Download instead, then open WhatsApp, go to Updates, tap the camera on My status and pick the file.</p></details>
-        <details><summary>Why does the first video take longer?</summary><p>The first time, your browser downloads the HD encoder (about 32 MB). After that it's saved, so later videos start straight away. HD encoding takes roughly a minute for every 20 seconds of video on most phones. Keep this page open while it works.</p></details>
+        <details><summary>Why does the first video take longer?</summary><p>The first time, your browser downloads the HD encoder (about 32 MB). After that it's saved, so later videos start straight away. HD encoding favours quality over speed: expect one to three minutes for every 20 seconds of video, depending on your phone. Keep this page open while it works.</p></details>
         <details><summary>It says my browser can't convert video.</summary><p>Conversion needs a recent browser: Chrome on Android, or Safari on iOS 17 or later.</p></details>
       </div>
     </div>
@@ -378,7 +378,9 @@ const opts = { fit: "contain", split: 30 };
 // WhatsApp leaves a Status video untouched only below ~1.4 Mbps average (measured).
 const LIMIT = 1.30e6;      // our ceiling for the whole file, video + audio
 const AUDIO = 96e3;        // AAC
-const W = 720, H = 1280;   // Status plays at 720p at most
+const W = 720, H = 1280;   // video: 720p keeps the most detail at Status bitrates
+const PW = 1080, PH = 1920; // photos: a still frame costs almost nothing, so go full HD
+const MAX_FPS = 24;        // 24 fps gives each frame 25% more data than 30
 const results = [];
 let current = null;
 let cancelled = false;
@@ -446,20 +448,21 @@ function loadX264() {
 }
 
 // Final encode: x264 at a target bitrate, proper TV-range BT.709 colour, checked against the limit
-async function x264Final(mezBlob, secs, { still = false, onProgress }) {
+async function x264Final(mezBlob, secs, { still = false, fps = MAX_FPS, onProgress }) {
   const ff = await loadX264();
   await ff.writeFile("in.mp4", new Uint8Array(await mezBlob.arrayBuffer()));
-  let vb = still ? 900e3 : (LIMIT - AUDIO - 60e3), out = null, rate = 0;
+  let vb = still ? 1150e3 : (LIMIT - AUDIO - 60e3), out = null, rate = 0;
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
       ffProgress = (p) => onProgress && onProgress(p, attempt);
       const k = Math.round(vb / 1000);
       await ff.exec(["-y", "-i", "in.mp4",
         "-vf", "scale=out_range=tv,format=yuv420p",
-        "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "high", "-level:v", "3.1",
-        ...(still ? ["-tune", "stillimage"] : []),
-        "-b:v", k + "k", "-maxrate", Math.round(k * 1.15) + "k", "-bufsize", (k * 2) + "k",
-        "-g", "60", "-color_range", "tv", "-colorspace", "bt709", "-color_trc", "bt709", "-color_primaries", "bt709",
+        "-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-level:v", still ? "4.0" : "3.1",
+        "-tune", still ? "stillimage" : "film", "-x264-params", "aq-mode=3",
+        ...(still ? ["-crf", "14", "-maxrate", k + "k", "-bufsize", (k * 5) + "k"]
+                  : ["-b:v", k + "k", "-maxrate", Math.round(k * 1.15) + "k", "-bufsize", (k * 2) + "k"]),
+        "-g", String(still ? 150 : fps * 2), "-color_range", "tv", "-colorspace", "bt709", "-color_trc", "bt709", "-color_primaries", "bt709",
         "-c:a", "copy", "-movflags", "+faststart", "out.mp4"]);
       const data = await ff.readFile("out.mp4");
       out = new Blob([data], { type: "video/mp4" });
@@ -484,12 +487,12 @@ async function doImage(file) {
   catch (e) { throw new Error("This photo format couldn't be opened. If it's HEIC, share it as JPG from your gallery first."); }
 
   // Draw the still frame once: whole picture on a soft blurred backdrop, or cropped to fill
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const c = document.createElement("canvas"); c.width = PW; c.height = PH;
   const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
-  const cover = Math.max(W / bmp.width, H / bmp.height), contain = Math.min(W / bmp.width, H / bmp.height);
-  const drawAt = (k) => { const w = bmp.width * k, h = bmp.height * k; ctx.drawImage(stepDown(bmp, w, h), (W - w) / 2, (H - h) / 2, w, h); };
+  const cover = Math.max(PW / bmp.width, PH / bmp.height), contain = Math.min(PW / bmp.width, PH / bmp.height);
+  const drawAt = (k) => { const w = bmp.width * k, h = bmp.height * k; ctx.drawImage(stepDown(bmp, w, h), (PW - w) / 2, (PH - h) / 2, w, h); };
   if (opts.fit === "cover") drawAt(cover);
-  else { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.filter = "blur(28px) brightness(.55)"; drawAt(cover); ctx.filter = "none"; drawAt(contain); }
+  else { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, PW, PH); ctx.filter = "blur(40px) brightness(.55)"; drawAt(cover); ctx.filter = "none"; drawAt(contain); }
 
   // 1) clean 5 s copy from the phone's chip at a high bitrate
   showProgress(5, "Making a 5 s clip…");
@@ -507,20 +510,20 @@ async function doImage(file) {
     await output.finalize();
     return new Blob([output.target.buffer], { type: "video/mp4" });
   };
-  const mez = await makeStill(8e6, "variable");
+  const mez = await makeStill(12e6, "variable");
   if (!mez || cancelled) return;
 
   // 2) HD encode
-  let r = await finalOrQuick(mez, secs, true, (p) => showProgress(15 + p * 85, "HD encoding: " + Math.round(p * 100) + "%"));
+  let r = await finalOrQuick(mez, secs, true, 30, (p) => showProgress(15 + p * 85, "HD encoding: " + Math.round(p * 100) + "%"));
   if (r && r.quick) {
     const blob = await makeStill(0.9e6, "constant");
     if (!blob) return;
-    r = { blob, rate: (blob.size * 8) / secs, note: r.note };
+    r = { blob, rate: (blob.size * 8) / secs, note: r.note, quick: true };
   }
   if (!r || cancelled) return;
   showProgress(100, "Done");
   addResult({ blob: r.blob, kind: "video", name: baseName(file.name) + "-status.mp4", title: "Photo · 5 s HD clip",
-    nums: "720p · " + fmtMB(r.blob.size) + " · " + fmtMbps(r.rate), rate: r.rate, note: r.note });
+    nums: (r.quick ? "720p" : "1080p") + " · " + fmtMB(r.blob.size) + " · " + fmtMbps(r.rate), rate: r.rate, note: r.note });
 }
 
 // Halve repeatedly for a clean downscale
@@ -535,10 +538,10 @@ function stepDown(img, tw, th) {
 }
 
 // x264 when it can load; otherwise the phone's own encoder, clearly labelled
-async function finalOrQuick(mez, secs, still, onP) {
+async function finalOrQuick(mez, secs, still, fps, onP) {
   try {
     if (!ffPromise) showProgress(null, "Loading the HD encoder (about 32 MB, first time only)…");
-    return await x264Final(mez, secs, { still, onProgress: (p, attempt) => onP(p, attempt) });
+    return await x264Final(mez, secs, { still, fps, onProgress: (p, attempt) => onP(p, attempt) });
   } catch (e) {
     if (cancelled) return null;
     return { quick: true, note: "HD encoder couldn't load (check your connection). This is a quick version, lower quality." };
@@ -556,8 +559,8 @@ async function doVideo(file) {
   if (!vt) throw new Error("No video found in that file.");
   const dur = await probe.computeDuration();
   if (!(dur > 0)) throw new Error("Couldn't read how long this video is.");
-  let fps = 30;
-  try { const st = await vt.computePacketStats(120); if (st && st.averagePacketRate > 0) fps = Math.min(30, Math.round(st.averagePacketRate)); } catch (e) {}
+  let fps = MAX_FPS;
+  try { const st = await vt.computePacketStats(120); if (st && st.averagePacketRate > 0) fps = Math.min(MAX_FPS, Math.round(st.averagePacketRate)); } catch (e) {}
 
   const parts = Math.max(1, Math.ceil(dur / opts.split - 0.05));
   const partLen = dur / parts;
@@ -592,11 +595,11 @@ async function doVideo(file) {
     const base = (i / parts) * 100, span = 100 / parts;
 
     // 1) fast, clean 720p copy from the phone's chip
-    const mez = await convert(start, end, 8e6, "variable", (p) => showProgress(base + p * span * 0.25, label + ": preparing " + Math.round(p * 100) + "%"));
+    const mez = await convert(start, end, 12e6, "variable", (p) => showProgress(base + p * span * 0.25, label + ": preparing " + Math.round(p * 100) + "%"));
     if (cancelled) return;
 
     // 2) x264 final encode under the limit
-    let r = await finalOrQuick(mez.blob, secs, false, (p, attempt) =>
+    let r = await finalOrQuick(mez.blob, secs, false, fps, (p, attempt) =>
       showProgress(base + span * (0.25 + p * 0.75), label + (attempt ? ": tightening to fit the limit… " : ": HD encoding ") + Math.round(p * 100) + "%"));
     if (!r || cancelled) return;
 
