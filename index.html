@@ -305,7 +305,7 @@ footer b { color: var(--white); font-family: var(--display); }
       </div>
       <ol class="steps">
         <li><h3>Pick your file</h3><p>Choose a video or photo from your gallery. Long videos are split into equal parts automatically.</p></li>
-        <li><h3>Let it convert</h3><p>Your phone makes a clean 720p copy, then the x264 HD encoder squeezes it under WhatsApp's Status limit while keeping faces, hair and text sharp.</p></li>
+        <li><h3>Let it convert</h3><p>Your phone makes a clean full-HD copy, then the x264 encoder packs it into the size and format WhatsApp Status handles best, keeping faces, hair and text sharp.</p></li>
         <li><h3>Share to Status</h3><p>Tap Share to WhatsApp and pick <b>My status</b>. Post it as it is: trimming, adding text or stickers in WhatsApp makes it re-compress.</p></li>
       </ol>
     </div>
@@ -319,8 +319,8 @@ footer b { color: var(--white); font-family: var(--display); }
         <p>No tool can switch off WhatsApp's compression. What you control is the file it starts from.</p>
       </div>
       <div class="why">
-        <div><b>Under the limit</b><p>WhatsApp leaves a Status video alone only when its bitrate is under about 1.4 Mbps. Above that, it crushes it down to 360p. Every clip we make lands around 1.2 Mbps, checked after encoding.</p></div>
-        <div><b>A better encoder</b><p>Phone video chips are built for video calls and smear detail at small file sizes. We use x264, the encoder the pros use, so the same file size holds far more detail, at 720p and 24 frames per second, which gives every frame more detail.</p></div>
+        <div><b>The right size</b><p>Every clip comes out full HD (1080×1920) at around 4 Mbps, the same recipe the paid Status apps use. That keeps it small enough for Status and sharp enough to look like your original.</p></div>
+        <div><b>A better encoder</b><p>Phone video chips are built for video calls and smear detail at small file sizes. We use x264, the encoder the pros use, so the same file size holds far more detail.</p></div>
         <div><b>Photos as video</b><p>Status squeezes photos hard. A still photo turned into a 5-second full-HD clip (1080×1920) slips under the video limit and stays crisp.</p></div>
         <div><b>Private by design</b><p>Conversion happens in your browser. Your photos and videos never leave your phone.</p></div>
       </div>
@@ -336,12 +336,12 @@ footer b { color: var(--white); font-family: var(--display); }
       <div class="faq">
         <details><summary>Is it really free?</summary><p>Yes. No account, no subscription, no watermark.</p></details>
         <details><summary>Do my videos get uploaded anywhere?</summary><p>No. Everything is converted on your own phone inside the browser. Nothing is sent to a server.</p></details>
-        <details><summary>Will my Status look exactly like the original?</summary><p>Photos come very close. Videos will be a little softer than the original: WhatsApp only leaves alone videos under about 1.3 Mbps, often 20 times less data than your camera records. No app can get around that. What we do is spend that small budget as well as possible, so WhatsApp doesn't crush it to 360p on top.</p></details>
+        <details><summary>Will my Status look exactly like the original?</summary><p>Very close. Your file comes out full HD with no watermark. If your camera shot 4K, it's scaled down to full HD, which is what Status shows anyway.</p></details>
         <details><summary>It still came out blurry.</summary><p>Check three things. Post the file as it is: trimming it, adding text, stickers or music in WhatsApp makes it re-compress. If you see an HD button at the top of the Status editor, tap it. If it's still soft, send the file to your own chat ("Message yourself") with HD on, then forward it from there to My status.</p></details>
         <details><summary>Why did my photo become a video?</summary><p>WhatsApp compresses photo statuses much harder than video ones. A 5-second clip of your photo stays sharp. It plays as a still picture on Status.</p></details>
         <details><summary>The buttons don't open my gallery.</summary><p>Open this page in Chrome (Android) or Safari (iPhone). Some in-app browsers, like the ones inside Instagram or other apps, block file pickers.</p></details>
         <details><summary>I don't see "Share to WhatsApp".</summary><p>Your browser doesn't support sharing files. Tap Download instead, then open WhatsApp, go to Updates, tap the camera on My status and pick the file.</p></details>
-        <details><summary>Why does the first video take longer?</summary><p>The first time, your browser downloads the HD encoder (about 32 MB). After that it's saved, so later videos start straight away. HD encoding favours quality over speed: expect one to three minutes for every 20 seconds of video, depending on your phone. Keep this page open while it works.</p></details>
+        <details><summary>Why does the first video take longer?</summary><p>The first time, your browser downloads the HD encoder (about 32 MB). After that it's saved, so later videos start straight away. Full-HD encoding is heavy work for a phone: expect one to three minutes for every 20 seconds of video, depending on your phone. Keep this page open while it works.</p></details>
         <details><summary>It says my browser can't convert video.</summary><p>Conversion needs a recent browser: Chrome on Android, or Safari on iOS 17 or later.</p></details>
       </div>
     </div>
@@ -375,12 +375,13 @@ footer b { color: var(--white); font-family: var(--display); }
 <script type="module">
 const $ = (s) => document.querySelector(s);
 const opts = { fit: "contain", split: 30 };
-// WhatsApp leaves a Status video untouched only below ~1.4 Mbps average (measured).
-const LIMIT = 1.30e6;      // our ceiling for the whole file, video + audio
-const AUDIO = 96e3;        // AAC
-const W = 720, H = 1280;   // video: 720p keeps the most detail at Status bitrates
-const PW = 1080, PH = 1920; // photos: a still frame costs almost nothing, so go full HD
-const MAX_FPS = 24;        // 24 fps gives each frame 25% more data than 30
+// Matches what PureStatus, a proven Status app, hands WhatsApp: full HD, x264 quality 20, capped near 3.8 Mbps.
+const LIMIT = 4.1e6;       // ceiling for the whole file, video + audio
+const VMAX = 3800;         // x264 peak video bitrate, kbps
+const AUDIO = 128e3;       // AAC
+const W = 1080, H = 1920;  // full HD portrait
+const PW = W, PH = H;      // photos too
+const MAX_FPS = 30;
 const results = [];
 let current = null;
 let cancelled = false;
@@ -431,7 +432,7 @@ $("#cancel").addEventListener("click", async () => {
 
 /* ---------- The HD encoder (x264, runs in the browser) ----------
    Phone video chips are built for video calls and smear detail at Status bitrates.
-   So: the phone's chip does the fast part (decode + resize to a clean 720p copy),
+   So: the phone's chip does the fast part (decode + resize to a clean full-HD copy),
    then x264 does the final encode that has to fit under WhatsApp's limit. */
 const CORE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm/";
 let ffPromise = null, ffProgress = null;
@@ -451,17 +452,16 @@ function loadX264() {
 async function x264Final(mezBlob, secs, { still = false, fps = MAX_FPS, onProgress }) {
   const ff = await loadX264();
   await ff.writeFile("in.mp4", new Uint8Array(await mezBlob.arrayBuffer()));
-  let vb = still ? 1150e3 : (LIMIT - AUDIO - 60e3), out = null, rate = 0;
+  let vb = VMAX * 1000, out = null, rate = 0;
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
       ffProgress = (p) => onProgress && onProgress(p, attempt);
       const k = Math.round(vb / 1000);
       await ff.exec(["-y", "-i", "in.mp4",
         "-vf", "scale=out_range=tv,format=yuv420p",
-        "-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-level:v", still ? "4.0" : "3.1",
-        "-tune", still ? "stillimage" : "film", "-x264-params", "aq-mode=3",
-        ...(still ? ["-crf", "14", "-maxrate", k + "k", "-bufsize", (k * 5) + "k"]
-                  : ["-b:v", k + "k", "-maxrate", Math.round(k * 1.15) + "k", "-bufsize", (k * 2) + "k"]),
+        "-c:v", "libx264", "-preset", still ? "medium" : "veryfast", "-profile:v", "high", "-level:v", "4.0",
+        ...(still ? ["-tune", "stillimage", "-crf", "14"] : ["-crf", "20"]),
+        "-maxrate", k + "k", "-bufsize", Math.round(k * 1.5) + "k",
         "-g", String(still ? 150 : fps * 2), "-color_range", "tv", "-colorspace", "bt709", "-color_trc", "bt709", "-color_primaries", "bt709",
         "-c:a", "copy", "-movflags", "+faststart", "out.mp4"]);
       const data = await ff.readFile("out.mp4");
@@ -510,20 +510,20 @@ async function doImage(file) {
     await output.finalize();
     return new Blob([output.target.buffer], { type: "video/mp4" });
   };
-  const mez = await makeStill(12e6, "variable");
+  const mez = await makeStill(16e6, "variable");
   if (!mez || cancelled) return;
 
   // 2) HD encode
   let r = await finalOrQuick(mez, secs, true, 30, (p) => showProgress(15 + p * 85, "HD encoding: " + Math.round(p * 100) + "%"));
   if (r && r.quick) {
-    const blob = await makeStill(0.9e6, "constant");
+    const blob = await makeStill(3.5e6, "variable");
     if (!blob) return;
     r = { blob, rate: (blob.size * 8) / secs, note: r.note, quick: true };
   }
   if (!r || cancelled) return;
   showProgress(100, "Done");
   addResult({ blob: r.blob, kind: "video", name: baseName(file.name) + "-status.mp4", title: "Photo · 5 s HD clip",
-    nums: (r.quick ? "720p" : "1080p") + " · " + fmtMB(r.blob.size) + " · " + fmtMbps(r.rate), rate: r.rate, note: r.note });
+    nums: "1080p · " + fmtMB(r.blob.size) + " · " + fmtMbps(r.rate), rate: r.rate, note: r.note });
 }
 
 // Halve repeatedly for a clean downscale
@@ -594,8 +594,8 @@ async function doVideo(file) {
     const start = i * partLen, end = Math.min(dur, (i + 1) * partLen), secs = end - start;
     const base = (i / parts) * 100, span = 100 / parts;
 
-    // 1) fast, clean 720p copy from the phone's chip
-    const mez = await convert(start, end, 12e6, "variable", (p) => showProgress(base + p * span * 0.25, label + ": preparing " + Math.round(p * 100) + "%"));
+    // 1) fast, clean full-HD copy from the phone's chip
+    const mez = await convert(start, end, 20e6, "variable", (p) => showProgress(base + p * span * 0.25, label + ": preparing " + Math.round(p * 100) + "%"));
     if (cancelled) return;
 
     // 2) x264 final encode under the limit
@@ -605,7 +605,7 @@ async function doVideo(file) {
 
     // Fallback when x264 isn't available: the phone's encoder at the limit
     if (r.quick) {
-      let vb = 1.1e6, q = null;
+      let vb = 3.5e6, q = null;
       for (let attempt = 0; attempt < 3 && !q; attempt++) {
         const o = await convert(start, end, vb, "constant", (p) => showProgress(base + span * p, label + ": quick encode " + Math.round(p * 100) + "%"));
         if (cancelled) return;
@@ -620,7 +620,7 @@ async function doVideo(file) {
       blob: r.blob, kind: "video", rate: r.rate,
       name: baseName(file.name) + (parts > 1 ? "-part" + (i + 1) : "") + "-status.mp4",
       title: label,
-      nums: Math.round(secs) + " s · 720p · " + fmtMB(r.blob.size) + " · " + fmtMbps(r.rate),
+      nums: Math.round(secs) + " s · 1080p · " + fmtMB(r.blob.size) + " · " + fmtMbps(r.rate),
       note: [mez.noSound ? "Sound couldn't be kept on this phone. Add music in WhatsApp, or try Chrome." : "", r.note || ""].filter(Boolean).join(" "),
     });
   }
@@ -649,7 +649,7 @@ function renderResults() {
     if (r.rate) {
       const ok = r.rate <= LIMIT;
       const t = document.createElement("span"); t.className = ok ? "ok" : "note";
-      t.textContent = ok ? "✓ Under WhatsApp's Status limit" : "Slightly over the limit on this phone. WhatsApp may still compress it.";
+      t.textContent = ok ? "✓ Full HD, ready for Status" : "Bigger than usual on this phone. WhatsApp may compress it more.";
       meta.appendChild(t);
     }
     if (r.note) { const t = document.createElement("span"); t.className = "note"; t.textContent = r.note; meta.appendChild(t); }
